@@ -21,7 +21,7 @@ taxon_name_list = []
 with open("small_names.dmp") as f:
     for line in f:
         taxon_id, name, unique_name, name_class = line.rstrip("\t|\n").split("\t|\t")
-        taxon_name_list.append([name, name_class, int(taxon_id)])
+        taxon_name_list.append([name, unique_name, name_class, int(taxon_id)])
 
 # Remove the database if it already exists
 if os.path.exists("database.db"):
@@ -39,6 +39,7 @@ class TaxonName(SQLModel, table=True):
     # scientific name, synonyms
     id: int | None = Field(default=None, primary_key=True)
     name: str
+    unique_name: str | None = Field(default=None)
     name_class: str
     taxon_id: int = Field(foreign_key="taxon.id")
 
@@ -66,7 +67,7 @@ def create_taxons():
 def create_taxon_names():
     session = Session(engine)
     for taxon_name in taxon_name_list:
-        new_taxon_name = TaxonName(name=taxon_name[0], name_class=taxon_name[1], taxon_id=taxon_name[2])
+        new_taxon_name = TaxonName(name=taxon_name[0], unique_name=taxon_name[1], name_class=taxon_name[2], taxon_id=taxon_name[3])
         session.add(new_taxon_name)
     session.commit()
     session.close()
