@@ -8,9 +8,7 @@
 from fastapi import FastAPI, HTTPException
 from sqlmodel import Field, Session, SQLModel, create_engine, select
 
-# database.py rebuilds the database as soon as it is imported, so instead of
-# importing it, the same two tables are described again here.
-# (create_all is never called, so this file never changes database.db.)
+# Describing the two tables
 class Taxon(SQLModel, table=True):
     id: int = Field(primary_key=True)
     parent_id: int = Field(foreign_key="taxon.id", index=True)
